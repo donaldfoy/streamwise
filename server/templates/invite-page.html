@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INVITER_NAME invited you to StreamWise</title>
+
+  <!-- Open Graph / iMessage rich preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StreamWise" />
+  <meta property="og:title" content="INVITER_NAME invited you to StreamWise" />
+  <meta property="og:description" content="Join StreamWise and share watchlists, ratings, and what you're watching — automatically." />
+  <meta property="og:image" content="BASE_URL/og-invite.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="BASE_URL/friends/invite/INVITE_CODE" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="INVITER_NAME invited you to StreamWise" />
+  <meta name="twitter:description" content="Discover and share movies & shows together." />
+  <meta name="twitter:image" content="BASE_URL/og-invite.png" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0A0A0F;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: linear-gradient(135deg, #0D1117, #111827);
+      border-radius: 28px;
+      padding: 40px 32px;
+      border: 1px solid rgba(99,102,241,0.25);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: #6366F1;
+      opacity: 0.12;
+      top: -100px;
+      right: -80px;
+      filter: blur(60px);
+      pointer-events: none;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(99,102,241,0.3);
+      border: 1px solid rgba(99,102,241,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #818CF8;
+      letter-spacing: 0.3px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1, #818CF8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .inviter { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .headline { font-size: 15px; color: #8E8E9E; margin-bottom: 32px; line-height: 1.5; }
+    .headline strong { color: #fff; }
+    .cta-btn {
+      display: block;
+      background: linear-gradient(90deg, #6366F1, #818CF8);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px 24px;
+      border-radius: 14px;
+      text-decoration: none;
+      margin-bottom: 12px;
+      transition: opacity 0.15s;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+    .sub-text { font-size: 13px; color: #5C5C6E; margin-top: 20px; line-height: 1.6; }
+    .redirecting { font-size: 14px; color: #818CF8; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="brand">
+      <div class="brand-icon">🎬</div>
+      <span class="brand-name">StreamWise</span>
+    </div>
+    <div class="avatar" id="avatar">??</div>
+    <div class="inviter" id="inviterName">Your friend</div>
+    <div class="headline">invited you to join <strong>StreamWise</strong><br/>Discover and share movies & shows together.</div>
+    <a class="cta-btn" id="deepLink" href="streamwise://friends/invite/INVITE_CODE">Accept Friend Invite</a>
+    <p class="redirecting" id="status">Opening StreamWise…</p>
+    <p class="sub-text">Don't have the app yet? <a href="https://apps.apple.com/app/streamwise/id6759346051" style="color:#818CF8;text-decoration:none;">Download StreamWise</a> and tap the link again.</p>
+  </div>
+
+  <script>
+    const inviterName = "INVITER_NAME";
+    const inviteCode = "INVITE_CODE";
+    const deepLink = "streamwise://friends/invite/" + inviteCode;
+
+    // Set avatar initials
+    const initials = inviterName.split(" ").map(w => w[0] || "").join("").toUpperCase().slice(0, 2) || "SW";
+    document.getElementById("avatar").textContent = initials;
+    document.getElementById("inviterName").textContent = inviterName;
+    document.getElementById("deepLink").href = deepLink;
+
+    // Try to open the app automatically
+    let opened = false;
+    const t = setTimeout(() => {
+      if (!opened) {
+        document.getElementById("status").textContent = "If the app didn't open, tap the button above.";
+        document.getElementById("status").style.color = "#5C5C6E";
+      }
+    }, 2500);
+
+    window.addEventListener("blur", () => { opened = true; clearTimeout(t); });
+
+    // Redirect to app
+    window.location.href = deepLink;
+  </script>
+</body>
+</html>

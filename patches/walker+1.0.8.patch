@@ -1,0 +1,14 @@
+diff --git a/node_modules/walker/lib/walker.js b/node_modules/walker/lib/walker.js
+index 1907842..6b1e096 100644
+--- a/node_modules/walker/lib/walker.js
++++ b/node_modules/walker/lib/walker.js
+@@ -16,7 +16,8 @@ function Walker(root) {
+   EventEmitter.call(this)
+   this._pending = 0
+   this._filterDir = function() { return true }
+-  this.go(root)
++  var that = this
++  process.nextTick(function() { that.go(root) })
+ }
+ util.inherits(Walker, EventEmitter)
+ 

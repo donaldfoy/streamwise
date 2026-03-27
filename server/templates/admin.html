@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamWise Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a0f;color:#e4e4e7;min-height:100vh}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:#18181b;border:1px solid #27272a;border-radius:16px;padding:40px;max-width:380px;width:100%}
+.login-card h1{font-size:24px;margin-bottom:8px;color:#fff}
+.login-card p{color:#71717a;margin-bottom:24px;font-size:14px}
+.login-card input{width:100%;padding:12px 16px;background:#09090b;border:1px solid #27272a;border-radius:8px;color:#fff;font-size:16px;margin-bottom:16px}
+.login-card input:focus{outline:none;border-color:#6366f1}
+.login-card button{width:100%;padding:12px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+.login-card button:hover{background:#4f46e5}
+.login-error{color:#ef4444;font-size:13px;margin-bottom:12px;display:none}
+
+.app{display:none}
+.topbar{background:#18181b;border-bottom:1px solid #27272a;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:20px;color:#fff}
+.topbar .logout{background:none;border:1px solid #27272a;color:#a1a1aa;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+.topbar .logout:hover{border-color:#6366f1;color:#fff}
+
+.container{max-width:1000px;margin:0 auto;padding:24px}
+
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:#18181b;border-radius:12px;padding:4px}
+.tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:#71717a;border:none;background:none}
+.tab.active{background:#27272a;color:#fff}
+
+.card{background:#18181b;border:1px solid #27272a;border-radius:12px;padding:24px;margin-bottom:16px}
+.card h2{font-size:18px;color:#fff;margin-bottom:16px}
+.card h3{font-size:15px;color:#d4d4d8;margin-bottom:12px}
+
+.form-row{display:flex;gap:12px;margin-bottom:12px}
+.form-row.full{flex-direction:column}
+.form-group{flex:1;display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group textarea,.form-group select{padding:10px 12px;background:#09090b;border:1px solid #27272a;border-radius:8px;color:#fff;font-size:14px;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:#6366f1}
+.form-group textarea{resize:vertical;min-height:60px}
+
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#6366f1;color:#fff}
+.btn-primary:hover{background:#4f46e5}
+.btn-success{background:#22c55e;color:#fff}
+.btn-success:hover{background:#16a34a}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-outline{background:none;border:1px solid #27272a;color:#a1a1aa}
+.btn-outline:hover{border-color:#6366f1;color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.badge-draft{background:#27272a;color:#71717a}
+.badge-active{background:#22c55e20;color:#22c55e}
+.badge-ended{background:#f59e0b20;color:#f59e0b}
+.badge-drawn{background:#6366f120;color:#6366f1}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 12px;font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #27272a}
+td{padding:12px;border-bottom:1px solid #27272a10;font-size:14px;vertical-align:middle}
+tr:hover td{background:#ffffff05}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#09090b;border:1px solid #27272a;border-radius:10px;padding:16px}
+.stat .value{font-size:28px;font-weight:700;color:#fff}
+.stat .label{font-size:12px;color:#71717a;margin-top:4px}
+
+.empty{text-align:center;padding:40px;color:#52525b}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#22c55e;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;display:none;z-index:100;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#18181b;border:1px solid #27272a;border-radius:16px;padding:32px;max-width:500px;width:100%}
+.modal h2{margin-bottom:20px;color:#fff}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+.entries-list{max-height:400px;overflow-y:auto}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #27272a10}
+.entry-row .name{font-weight:500}
+.entry-row .count{color:#6366f1;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <h1>StreamWise Admin</h1>
+    <p>Sign in to manage referral campaigns</p>
+    <div class="login-error" id="loginError">Invalid password</div>
+    <input type="password" id="passwordInput" placeholder="Admin password" autocomplete="current-password">
+    <button onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="app" id="appView">
+  <div class="topbar">
+    <h1>StreamWise Admin</h1>
+    <button class="logout" onclick="doLogout()">Sign Out</button>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('campaigns',this)">Campaigns</button>
+      <button class="tab" onclick="switchTab('entries',this)">Entries & Leaderboard</button>
+    </div>
+
+    <div id="tab-campaigns">
+      <div class="card">
+        <h2>Create Campaign</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Campaign Name</label>
+            <input type="text" id="campName" placeholder="e.g. AMC A-List Giveaway">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>Prize Description</label>
+            <textarea id="campPrize" placeholder="e.g. One free month of AMC A-List (unlimited movies!)"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="datetime-local" id="campStart">
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="datetime-local" id="campEnd">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="createCampaign()">Create Campaign</button>
+      </div>
+
+      <div class="card">
+        <h2>All Campaigns</h2>
+        <div id="campaignsList"></div>
+      </div>
+    </div>
+
+    <div id="tab-entries" style="display:none">
+      <div class="card">
+        <h2>Select Campaign</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <select id="entryCampSelect" onchange="loadEntries()">
+              <option value="">Choose a campaign...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="entriesContent" style="display:none">
+        <div class="stats" id="entryStats"></div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2>Leaderboard</h2>
+            <button class="btn btn-success btn-sm" onclick="drawWinner()">Draw Winner</button>
+          </div>
+          <div id="leaderboard"></div>
+        </div>
+
+        <div class="card">
+          <h2>All Entries</h2>
+          <div id="entriesList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="winnerModal">
+  <div class="modal">
+    <h2 id="winnerTitle">Winner Drawn!</h2>
+    <p id="winnerText" style="color:#a1a1aa;line-height:1.6"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = '';
+let token = localStorage.getItem('sw_admin_token') || '';
+
+if (token) { showApp(); }
+
+function doLogin() {
+  const pw = document.getElementById('passwordInput').value;
+  fetch(BASE + '/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pw})
+  }).then(r => r.json()).then(d => {
+    if (d.token) {
+      token = d.token;
+      localStorage.setItem('sw_admin_token', token);
+      showApp();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }).catch(() => {
+    document.getElementById('loginError').style.display = 'block';
+  });
+}
+
+document.getElementById('passwordInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function doLogout() {
+  token = '';
+  localStorage.removeItem('sw_admin_token');
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('passwordInput').value = '';
+}
+
+function showApp() {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+  loadCampaigns();
+}
+
+function api(path, opts = {}) {
+  return fetch(BASE + path, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token,
+      ...(opts.headers || {})
+    }
+  }).then(r => {
+    if (r.status === 401) { doLogout(); throw new Error('Unauthorized'); }
+    return r.json();
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-campaigns').style.display = name === 'campaigns' ? 'block' : 'none';
+  document.getElementById('tab-entries').style.display = name === 'entries' ? 'block' : 'none';
+  if (name === 'entries') loadCampaignSelect();
+}
+
+function fmtDate(d) {
+  return new Date(d).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+}
+
+function loadCampaigns() {
+  api('/api/admin/campaigns').then(data => {
+    const el = document.getElementById('campaignsList');
+    if (!data.length) { el.innerHTML = '<div class="empty">No campaigns yet</div>'; return; }
+    el.innerHTML = '<table><thead><tr><th>Name</th><th>Prize</th><th>Dates</th><th>Status</th><th>Entries</th><th>Actions</th></tr></thead><tbody>' +
+      data.map(c => `<tr>
+        <td style="font-weight:500;color:#fff">${esc(c.name)}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.prizeDescription)}</td>
+        <td style="font-size:12px;white-space:nowrap">${fmtDate(c.startDate)}<br>to ${fmtDate(c.endDate)}</td>
+        <td><span class="badge badge-${c.status}">${c.status}</span></td>
+        <td style="text-align:center;font-weight:600;color:#6366f1">${c.entryCount || 0}</td>
+        <td style="white-space:nowrap">${campaignActions(c)}</td>
+      </tr>`).join('') + '</tbody></table>';
+  });
+}
+
+function campaignActions(c) {
+  let btns = '';
+  if (c.status === 'draft') btns += `<button class="btn btn-success btn-sm" onclick="updateStatus(${c.id},'active')">Activate</button> `;
+  if (c.status === 'active') btns += `<button class="btn btn-outline btn-sm" onclick="updateStatus(${c.id},'ended')">End</button> `;
+  if (c.status === 'ended') btns += `<button class="btn btn-primary btn-sm" onclick="drawWinnerFor(${c.id})">Draw</button> `;
+  if (c.status === 'drawn' && c.winnerName) btns += `<span style="color:#22c55e;font-size:12px">Winner: ${esc(c.winnerName)}</span> `;
+  btns += `<button class="btn btn-danger btn-sm" onclick="deleteCampaign(${c.id})">Delete</button>`;
+  return btns;
+}
+
+function createCampaign() {
+  const name = document.getElementById('campName').value.trim();
+  const prize = document.getElementById('campPrize').value.trim();
+  const start = document.getElementById('campStart').value;
+  const end = document.getElementById('campEnd').value;
+  if (!name || !prize || !start || !end) { toast('Please fill all fields'); return; }
+  api('/api/admin/campaigns', {
+    method: 'POST',
+    body: JSON.stringify({name, prizeDescription: prize, startDate: start, endDate: end})
+  }).then(() => {
+    toast('Campaign created!');
+    document.getElementById('campName').value = '';
+    document.getElementById('campPrize').value = '';
+    document.getElementById('campStart').value = '';
+    document.getElementById('campEnd').value = '';
+    loadCampaigns();
+  });
+}
+
+function updateStatus(id, status) {
+  api(`/api/admin/campaigns/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({status})
+  }).then(() => { toast('Status updated'); loadCampaigns(); });
+}
+
+function deleteCampaign(id) {
+  if (!confirm('Delete this campaign and all its entries?')) return;
+  api(`/api/admin/campaigns/${id}`, {method:'DELETE'}).then(() => {
+    toast('Campaign deleted');
+    loadCampaigns();
+  });
+}
+
+function drawWinnerFor(id) {
+  api(`/api/admin/campaigns/${id}/draw`, {method:'POST'}).then(d => {
+    if (d.winner) {
+      document.getElementById('winnerTitle').textContent = 'Winner Drawn!';
+      document.getElementById('winnerText').innerHTML =
+        `<strong style="color:#22c55e;font-size:18px">${esc(d.winner.name || d.winner.deviceId)}</strong><br><br>` +
+        `Entries: ${d.winner.entries}<br>Device ID: <code style="font-size:11px;color:#71717a">${esc(d.winner.deviceId)}</code>`;
+      document.getElementById('winnerModal').style.display = 'flex';
+      loadCampaigns();
+    } else {
+      toast(d.error || 'No entries to draw from');
+    }
+  });
+}
+
+function closeModal() {
+  document.getElementById('winnerModal').style.display = 'none';
+}
+
+function loadCampaignSelect() {
+  api('/api/admin/campaigns').then(data => {
+    const sel = document.getElementById('entryCampSelect');
+    sel.innerHTML = '<option value="">Choose a campaign...</option>' +
+      data.map(c => `<option value="${c.id}">${esc(c.name)} (${c.status})</option>`).join('');
+  });
+}
+
+function loadEntries() {
+  const id = document.getElementById('entryCampSelect').value;
+  if (!id) { document.getElementById('entriesContent').style.display = 'none'; return; }
+  document.getElementById('entriesContent').style.display = 'block';
+
+  api(`/api/admin/campaigns/${id}/entries`).then(data => {
+    document.getElementById('entryStats').innerHTML = `
+      <div class="stat"><div class="value">${data.totalReferrals}</div><div class="label">Total Referrals</div></div>
+      <div class="stat"><div class="value">${data.totalEntries}</div><div class="label">Total Entries</div></div>
+      <div class="stat"><div class="value">${data.uniqueReferrers}</div><div class="label">Unique Referrers</div></div>
+      <div class="stat"><div class="value">${data.uniqueReferees}</div><div class="label">New Downloads</div></div>
+    `;
+
+    const lb = document.getElementById('leaderboard');
+    if (!data.leaderboard.length) { lb.innerHTML = '<div class="empty">No entries yet</div>'; return; }
+    lb.innerHTML = '<div class="entries-list">' + data.leaderboard.map((e, i) =>
+      `<div class="entry-row">
+        <span class="name">${i < 3 ? ['&#127942;','&#129352;','&#129353;'][i] : (i+1)+'.'} ${esc(e.name || e.deviceId.slice(0,12) + '...')}</span>
+        <span class="count">${e.entries} entries</span>
+      </div>`
+    ).join('') + '</div>';
+
+    const el = document.getElementById('entriesList');
+    if (!data.referrals.length) { el.innerHTML = '<div class="empty">No referrals yet</div>'; return; }
+    el.innerHTML = '<table><thead><tr><th>Referrer</th><th>Referee</th><th>Code</th><th>Date</th><th>Verified</th></tr></thead><tbody>' +
+      data.referrals.map(r => `<tr>
+        <td>${esc(r.referrerName || r.referrerDeviceId.slice(0,12))}</td>
+        <td>${esc(r.refereeName || r.refereeDeviceId.slice(0,12))}</td>
+        <td><code>${esc(r.referralCode)}</code></td>
+        <td style="font-size:12px">${fmtDate(r.createdAt)}</td>
+        <td>${r.verified ? '<span style="color:#22c55e">Yes</span>' : '<span style="color:#71717a">Pending</span>'}</td>
+      </tr>`).join('') + '</tbody></table>';
+  });
+}
+
+function drawWinner() {
+  const id = document.getElementById('entryCampSelect').value;
+  if (!id) return;
+  drawWinnerFor(parseInt(id));
+}
+
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+</body>
+</html>
